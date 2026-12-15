@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0086bc">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="シフト">
+<title>個人シフトビューア</title>
+<meta name="claude:search" content="スマホ向けのシフト閲覧アプリ。ホーム画面でシフト作成ツールのJSONを登録・名前変更・削除し、ビューア画面で名前を縦、時間を横に並べて複数人のシフトを同じ時刻で比較できる。名前・部署・役割や班で検索できる。">
+<style>
+:root{--bg:#ffffff;--sf:#ffffff;--tx:#1d2740;--mu:#5f6f8f;--ln:#dbe3ea;--ac:#0086bc;--acx:#ffffff;--ok:#e3f4fb;--dg:#e0364a;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html,body{background:#ffffff}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.55 "Hiragino Sans","Noto Sans JP","Yu Gothic",system-ui,sans-serif}
+main{max-width:720px;margin:0 auto;padding:16px 12px 48px}
+h1{font-size:1.25rem;margin:4px 0 2px}
+.sub{color:var(--mu);font-size:.85rem;margin:0 0 14px}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--ln);background:var(--sf);border-radius:10px;padding:8px 14px;min-height:40px}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--ac);outline-offset:1px}
+button.pri{background:var(--ac);color:var(--acx);border-color:var(--ac);font-weight:700}
+button.dg{color:var(--dg);border-color:var(--dg)}
+button.sm{padding:2px 9px;min-height:32px;font-size:.85rem}
+.box{background:var(--sf);border:1px solid var(--ln);border-radius:14px;padding:12px;margin-bottom:12px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+input[type=text],input[type=search],select{flex:1;min-width:0;border:1px solid var(--ln);background:var(--bg);border-radius:10px;padding:8px 12px;min-height:42px}
+.nm{font-weight:700}.mt{color:var(--mu);font-size:.82rem}
+.empty{color:var(--mu);text-align:center;padding:20px 8px;font-size:.92rem}
+.set{margin-bottom:12px}
+.set .row+.row{margin-top:8px}
+.top{display:flex;gap:8px;align-items:center;margin-bottom:10px}
+.tabs{display:flex;gap:6px;overflow-x:auto;flex:1}
+.tabs button{white-space:nowrap;min-height:38px}
+.tabs button[aria-pressed="true"]{background:var(--ac);color:var(--acx);border-color:var(--ac);font-weight:700}
+summary{list-style:none;display:flex;align-items:center;justify-content:center;gap:6px;min-height:46px;padding:0 14px;border-radius:12px;background:var(--ac);color:var(--acx);font-weight:700;cursor:pointer;user-select:none}
+summary::-webkit-details-marker{display:none}
+#finder .c{display:none}
+#finder[open] .c{display:inline}
+#finder[open] .o{display:none}
+#finder:not([open]){padding:0;border:0;background:none}
+#finder[open] summary{position:sticky;top:-12px;z-index:5;background:var(--sf);color:var(--tx);border:2px solid var(--ac);margin-bottom:2px}
+#cnt{font-weight:400;font-size:.85rem}
+.filters{display:grid;grid-template-columns:1fr;gap:8px;margin-top:10px}
+@media(min-width:520px){.filters{grid-template-columns:1.2fr 1fr 1fr}}
+.hit{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-top:1px solid var(--ln)}
+.wrap{overflow:auto;max-height:75vh;border:1px solid var(--ln);border-radius:12px;background:var(--sf)}
+table{border-collapse:separate;border-spacing:0;width:max-content;font-size:.8rem}
+th,td{min-width:84px;max-width:84px;padding:6px 4px;text-align:center;border-bottom:1px solid var(--ln);border-right:1px solid rgba(128,128,128,.15);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+thead th{position:sticky;top:0;background:var(--sf);z-index:2;font-weight:600;vertical-align:top;white-space:normal}
+.tc{position:sticky;left:0;z-index:3;background:var(--sf);width:54px;min-width:54px;max-width:54px;color:var(--mu);font-variant-numeric:tabular-nums;border-right:2px solid var(--ln)}
+thead .tc{z-index:5;vertical-align:middle}
+.mc{position:sticky;left:54px;z-index:3;border-right:2px solid var(--ac)}
+thead .mc{z-index:4;background:var(--ok)}
+td{background:var(--sf)}
+td.mc{background:var(--ok)}
+tr.h>*{border-top:2px solid var(--mu)}
+td.c{color:#1d2330;font-weight:600}
+td.e{color:var(--mu);font-weight:400}
+.tc.now{color:var(--acx);background:var(--ac);font-weight:700}
+td.now{box-shadow:inset 0 0 0 2px var(--ac)}
+th .nm{font-size:.85rem;line-height:1.3}
+th .mt{font-size:.7rem;font-weight:400}
+th .a{display:flex;gap:4px;justify-content:center;margin-top:4px}
+th .a button{min-height:26px;padding:0 7px;font-size:.72rem}
+.foot b{color:var(--dg)}
+.foot{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px;font-size:.85rem;color:var(--mu)}
+.foot label{display:flex;gap:6px;align-items:center}
+input[type=file]{display:none}
+html.vw{height:100vh;height:100dvh}
+html.vw,html.vw body{overflow:hidden}
+html.vw body{height:100%}
+html.vw main{height:100%;padding:8px 12px;display:flex;flex-direction:column}
+#viewer{flex:1;min-height:0;flex-direction:column}
+#viewer:not([hidden]){display:flex}
+#viewer>*{flex:none}
+#grid{flex:1 1 auto!important;min-height:0;display:flex;flex-direction:column}
+.wrap{flex:0 1 auto;min-height:0;max-height:none!important}
+#finder[open]{flex:1 1 auto;min-height:0;overflow:auto}
+#finder[open]~#grid,#finder[open]~.foot{display:none}
+.tabs{scrollbar-width:thin}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+
+<section id="home">
+  <h1>個人シフトビューア</h1>
+  <p class="sub">シフト作成ツールで出力したJSONを登録してください。</p>
+  <div id="list"></div>
+  <div class="box"><div class="row"><button class="pri" id="add">JSONを登録する</button><span class="mt">複数ファイルをまとめて選べます。</span></div></div>
+  <input type="file" id="file" accept=".json,application/json" multiple>
+</section>
+
+<section id="viewer" hidden>
+  <div class="top">
+    <button id="back">ホーム</button>
+    <div class="tabs" id="tabs" role="group" aria-label="登録したシフトデータ"></div>
+  </div>
+  <p class="sub" id="meta"></p>
+
+  <details class="box" id="finder">
+    <summary><span class="o">＋ メンバーを探して追加<span id="cnt"></span></span><span class="c">× 閉じて表を見る</span></summary>
+    <div class="filters">
+      <input type="search" id="fq" placeholder="名前" aria-label="名前で検索">
+      <select id="fd" aria-label="部署で絞り込み"></select>
+      <select id="fr" aria-label="役割・班で絞り込み"></select>
+    </div>
+    <div class="row" style="margin-top:10px"><button class="sm pri" id="addall">検索結果を全員追加</button><button class="sm pri" id="done">表を見る</button><button class="sm" id="rst">検索条件を全て解除</button></div>
+    <div id="hits"></div>
+  </details>
+
+  <div id="grid"></div>
+  <div class="foot" id="foot"><span id="clrbox"><button class="sm dg" id="clr">表示中の全員を外す</button></span><span id="ask" hidden><b>本当に外しますか？</b> <button class="sm dg" id="yes">全員を外す</button> <button class="sm" id="no">やめる</button></span><span>色の付いた行が現在時刻です。</span></div>
+</section>
+
+</main>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+/* ホーム画面追加時にアプリとして起動するための設定（アイコンとマニフェストを自動生成） */
+(function(){
+  try{
+    function icon(n){
+      var c=document.createElement("canvas");c.width=c.height=n;var x=c.getContext("2d");
+      x.fillStyle="#0086bc";x.fillRect(0,0,n,n);
+      x.fillStyle="#fff";
+      [[.2,.22,.6,.14],[.2,.43,.38,.14],[.2,.64,.6,.14]].forEach(function(r){
+        x.beginPath();x.rect(n*r[0],n*r[1],n*r[2],n*r[3]);x.fill()
+      });
+      return c.toDataURL("image/png")
+    }
+    var i180=icon(180),i192=icon(192),i512=icon(512);
+    var l=document.createElement("link");l.rel="apple-touch-icon";l.href=i180;document.head.appendChild(l);
+    var mf={name:"個人シフトビューア",short_name:"シフト",display:"standalone",orientation:"portrait",
+      start_url:location.href.split("#")[0],scope:location.href.split("#")[0].replace(/[^\/]*$/,""),
+      background_color:"#ffffff",theme_color:"#0086bc",
+      icons:[{src:i192,sizes:"192x192",type:"image/png",purpose:"any"},{src:i512,sizes:"512x512",type:"image/png",purpose:"any"}]};
+    var m=document.createElement("link");m.rel="manifest";
+    m.href="data:application/manifest+json,"+encodeURIComponent(JSON.stringify(mf));
+    document.head.appendChild(m)
+  }catch(e){}
+})();
+var KEY="shiftViewer.v2";
+var S={sets:[],cur:0,sel:[],me:"",now:false};
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function restore(){try{var r=localStorage.getItem(KEY);if(r){var o=JSON.parse(r);if(o&&Array.isArray(o.sets))S=Object.assign(S,o)}}catch(e){}}
+function mk(m){return m.dept+"|"+m.name}
+function toMin(t){var p=String(t).split(":");return(+p[0])*60+(+p[1]||0)}
+function fmt(n){return("0"+Math.floor(n/60)).slice(-2)+":"+("0"+n%60).slice(-2)}
+function valid(d){return d&&Array.isArray(d.timeSlots)&&Array.isArray(d.members)}
+function cur(){return S.sets[S.cur]}
+function data(){var c=cur();return c&&c.data}
+function meta(m){return[m.dept,m.role].filter(Boolean).join(" / ")}
+
+/* ---------- 画面切り替え ---------- */
+function route(){
+  var v=location.hash==="#viewer"&&S.sets.length?"viewer":"home";
+  document.documentElement.classList.toggle("vw",v==="viewer");$("home").hidden=v!=="home";$("viewer").hidden=v!=="viewer";
+  if(v==="home")renderHome();else{renderViewer();if(!S.sel.length)$("finder").open=true}
+  window.scrollTo(0,0)
+}
+function go(v){if(location.hash==="#"+v)route();else location.hash=v}
+window.addEventListener("hashchange",route);
+
+/* ---------- ホーム ---------- */
+function renderHome(){
+  var l=$("list");
+  if(!S.sets.length){l.innerHTML='<div class="box empty">まだ登録されたデータがありません。下のボタンからJSONを登録してください。</div>';return}
+  l.innerHTML=S.sets.map(function(x,i){
+    return '<div class="box set"><div class="row"><input type="text" data-ren="'+i+'" value="'+esc(x.label)+'" aria-label="データ名"></div>'
+    +'<div class="mt" style="margin-top:6px">'+x.data.members.length+'人・出力日時 '+esc(x.data.exportedAt||"不明")+'</div>'
+    +'<div class="row"><button class="pri" data-open="'+i+'">シフトを見る</button><button class="dg" data-del="'+i+'">登録を解除</button></div></div>'
+  }).join("")
+}
+function readFiles(files){
+  var n=0;
+  Array.from(files).forEach(function(f){
+    var r=new FileReader();
+    r.onload=function(){
+      try{
+        var d=JSON.parse(r.result);
+        if(!valid(d))throw 0;
+        var nm=f.name.replace(/\.json$/i,"")||"シフト";
+        S.sets.push({label:nm,data:d});n++;save();renderHome()
+      }catch(e){
+        var box=document.createElement("div");box.className="box empty";box.style.color="var(--dg)";
+        box.textContent="「"+f.name+"」を読み込めませんでした。シフト作成ツールが出力したJSONか確認してください。";
+        $("list").prepend(box);setTimeout(function(){box.remove()},6000)
+      }
+    };
+    r.readAsText(f)
+  })
+}
+$("add").addEventListener("click",function(){$("file").click()});
+$("file").addEventListener("change",function(){readFiles(this.files);this.value=""});
+$("list").addEventListener("input",function(e){
+  var i=e.target.dataset.ren;if(i==null)return;
+  S.sets[+i].label=e.target.value;save()
+});
+var delTimer={};
+$("list").addEventListener("click",function(e){
+  var b=e.target.closest("button");if(!b)return;
+  if(b.dataset.open!=null){S.cur=+b.dataset.open;save();go("viewer");return}
+  if(b.dataset.del!=null){
+    var i=+b.dataset.del;
+    if(b.dataset.arm){S.sets.splice(i,1);if(S.cur>=S.sets.length)S.cur=Math.max(0,S.sets.length-1);if(!S.sets.length){S.sel=[];S.me=""}save();renderHome();return}
+    b.dataset.arm="1";b.textContent="もう一度押すと解除";b.classList.add("pri");
+    setTimeout(function(){if(b.isConnected){delete b.dataset.arm;b.textContent="登録を解除";b.classList.remove("pri")}},3500)
+  }
+});
+
+/* ---------- ビューア ---------- */
+function opts(el,all,vals){var v=el.value;el.innerHTML='<option value="">'+all+'</option>'+vals.map(function(x){return'<option>'+esc(x)+'</option>'}).join("");el.value=vals.indexOf(v)>=0?v:""}
+function uniq(d,k){return Array.from(new Set(d.members.map(function(m){return m[k]}).filter(Boolean)))}
+function renderViewer(){
+  var d=data();
+  $("tabs").innerHTML=S.sets.map(function(x,i){return'<button data-i="'+i+'" aria-pressed="'+(i===S.cur)+'">'+esc(x.label||"名称なし")+'</button>'}).join("");
+  $("meta").textContent=d.members.length+"人・出力日時 "+(d.exportedAt||"不明");
+  opts($("fd"),"部署",uniq(d,"dept"));roles();
+  hits();grid()
+}
+function roles(){
+  var d=data(),dp=$("fd").value;
+  var ms=dp?d.members.filter(function(m){return m.dept===dp}):d.members;
+  opts($("fr"),"役割・班",Array.from(new Set(ms.map(function(m){return m.role}).filter(Boolean))))
+}
+function found(){
+  var d=data(),q=$("fq").value.trim().toLowerCase(),dp=$("fd").value,ro=$("fr").value;
+  if(!q&&!dp&&!ro)return null;
+  return d.members.filter(function(m){return(!q||String(m.name).toLowerCase().indexOf(q)>=0)&&(!dp||m.dept===dp)&&(!ro||m.role===ro)})
+}
+function hits(){
+  var h=$("hits"),r=found();
+  if(!r){h.innerHTML='<div class="empty">名前を入力するか、部署・役割・班を選んでください。</div>';return}
+  if(!r.length){h.innerHTML='<div class="empty">該当するメンバーがいません。条件を変えてください。</div>';return}
+  h.innerHTML=r.slice(0,40).map(function(m){
+    var on=S.sel.indexOf(mk(m))>=0;
+    return'<div class="hit"><div><div class="nm">'+esc(m.name)+'</div><div class="mt">'+esc(meta(m))+'</div></div><button class="sm'+(on?"":" pri")+'" data-k="'+esc(mk(m))+'" data-a="tog">'+(on?"外す":"追加")+'</button></div>'
+  }).join("")+(r.length>40?'<div class="empty">上位40人を表示中。さらに絞り込んでください。</div>':"")
+}
+function grid(){
+  if(!S.sel.length){$("ask").hidden=true;$("clrbox").hidden=true}else if($("ask").hidden)$("clrbox").hidden=false;
+  $("cnt").textContent=S.sel.length?"（表示中 "+S.sel.length+"人）":"";
+  var d=data(),g=$("grid"),pw=g.querySelector(".wrap"),sl=pw?pw.scrollLeft:-1,st=pw?pw.scrollTop:0;
+  var ms=S.sel.map(function(k){return d.members.find(function(m){return mk(m)===k})}).filter(Boolean);
+  if(!ms.length){g.innerHTML='<div class="box empty">表示するメンバーがいません。「メンバーを探す」から追加してください。</div>';return}
+  ms.sort(function(a,b){return(mk(b)===S.me)-(mk(a)===S.me)});
+  var ts=d.timeSlots.map(toMin),step=ts.length>1?ts[ts.length-1]-ts[ts.length-2]:15;
+  var now=new Date(),nm=now.getHours()*60+now.getMinutes();
+  var isNow=function(i){return nm>=ts[i]&&nm<ts[i]+step};
+  var head='<tr><th class="tc">時刻</th>'+ms.map(function(m){
+    var k=mk(m),me=k===S.me;
+    return'<th class="'+(me?"mc":"")+'"><div class="nm">'+esc(m.name)+(me?" ★":"")+'</div><div class="mt">'+esc(meta(m))+'</div><div class="a"><button data-k="'+esc(k)+'" data-a="me">'+(me?"自分解除":"自分")+'</button><button data-k="'+esc(k)+'" data-a="tog">外す</button></div></th>'
+  }).join("")+'</tr>';
+  var cols=ms.map(function(m){
+    var sh=m.shifts||[],r=[],i=0;
+    while(i<ts.length){var s=sh[i]||"",j=i+1;while(j<ts.length&&(sh[j]||"")===s)j++;r[i]={s:s,n:j-i};i=j}
+    return r
+  });
+  var body=ts.map(function(t,i){
+    var row='<tr'+(t%60===0?' class="h"':'')+'><td class="tc'+(isNow(i)?" now":"")+'">'+fmt(t)+'</td>';
+    ms.forEach(function(m,ci){
+      var c=cols[ci][i];if(!c)return;
+      var me=mk(m)===S.me,col=(d.shiftColors||{})[c.s],ok=c.s&&/^#[0-9a-fA-F]{3,8}$/.test(col||"");
+      var hn=false;for(var x=i;x<i+c.n;x++)if(isNow(x))hn=true;
+      row+='<td rowspan="'+c.n+'" class="'+(c.s?"c":"e")+(me?" mc":"")+(hn?" now":"")+'" style="'+(ok?"background:"+col:"")+'" title="'+esc(c.s||"予定なし")+' '+fmt(ts[i])+'–'+fmt(ts[i+c.n-1]+step)+'">'+(c.s?esc(c.s):"–")+'</td>'
+    });
+    return row+'</tr>'
+  }).join("");
+  g.innerHTML='<div class="wrap"><table><thead>'+head+'</thead><tbody>'+body+'</tbody></table></div>';
+  var w=g.querySelector(".wrap");
+  if(sl>=0){w.scrollLeft=sl;w.scrollTop=st}else{var n=w.querySelector("td.tc.now");if(n)w.scrollTop=Math.max(0,n.parentElement.offsetTop-w.clientHeight/2)}
+}
+function refresh(){hits();grid();save()}
+$("viewer").addEventListener("click",function(e){
+  var b=e.target.closest("button");if(!b)return;
+  if(b.id==="back"){go("home");return}
+  if(b.dataset.i!=null){S.cur=+b.dataset.i;save();renderViewer();return}
+  var k=b.dataset.k,a=b.dataset.a;
+  if(a==="tog"){var i=S.sel.indexOf(k);if(i>=0){S.sel.splice(i,1);if(S.me===k)S.me=""}else S.sel.push(k);refresh()}
+  if(a==="me"){if(S.me===k)S.me="";else{S.me=k;if(S.sel.indexOf(k)<0)S.sel.push(k)}refresh()}
+});
+$("addall").addEventListener("click",function(){(found()||[]).forEach(function(m){if(S.sel.indexOf(mk(m))<0)S.sel.push(mk(m))});refresh()});
+$("done").addEventListener("click",function(){$("finder").open=false});
+$("finder").addEventListener("toggle",function(){if(!this.open){$("grid").innerHTML="";grid()}});
+$("rst").addEventListener("click",function(){$("fq").value="";$("fd").value="";roles();$("fr").value="";hits()});
+$("clr").addEventListener("click",function(){$("clrbox").hidden=true;$("ask").hidden=false});
+$("no").addEventListener("click",function(){$("ask").hidden=true;$("clrbox").hidden=false});
+$("yes").addEventListener("click",function(){S.sel=[];S.me="";$("ask").hidden=true;$("clrbox").hidden=false;refresh()});
+$("fd").addEventListener("change",function(){roles();hits()});
+["fq","fr"].forEach(function(id){$(id).addEventListener(id==="fq"?"input":"change",hits)});
+setInterval(function(){if(!$("viewer").hidden)grid()},60000);
+
+restore();
+if(S.cur>=S.sets.length)S.cur=0;
+route();
+/* 静的ホスティング用: 同じ場所の shift_data.json を初回に自動登録 */
+if(!S.sets.length&&location.protocol.indexOf("http")===0){
+  fetch("shift_data.json",{cache:"no-cache"}).then(function(r){return r.ok?r.json():null}).then(function(d){if(valid(d)){S.sets.push({label:"シフト",data:d});save();route()}}).catch(function(){})
+}
+})();
+</script>
+</body>
+</html>
